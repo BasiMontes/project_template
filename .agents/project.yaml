@@ -178,6 +178,8 @@ updater:
     - .agents/skills/project-bootstrap/SKILL.md
     - .agents/skills/project-bootstrap/references/frontend-setup.md
     - README.md
+    - cli/lib/variables-manifest.ts
+    - .env.example
 
 checks:
   mcp_parity:

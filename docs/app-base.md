@@ -39,6 +39,8 @@ The layer rules are enforced by lint. `src/platform/ui` is written by the `shadc
 
 `NEXT_PUBLIC_*` values are written into the build: change one, build again.
 
+Every variable is declared in `cli/lib/variables-manifest.ts` and documented in `.env.example`; `bun run vars:env:check` fails when the two differ, and a test fails when the app reads one that is not declared. After editing the manifest, run `bun run vars:schema`.
+
 ## Each hosted Supabase project
 
 The local stack reads `supabase/config.toml`. A hosted project does not: set these in its dashboard.

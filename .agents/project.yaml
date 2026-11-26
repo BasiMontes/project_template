@@ -180,6 +180,9 @@ updater:
     - README.md
     - cli/lib/variables-manifest.ts
     - .env.example
+    - .env.core.schema # generated from the protected variable manifest: a sync would replace it with upstream's
+    - docs/mcp/claude.template.json # pins the Atlassian bridge version
+    - docs/mcp/codex.template.toml
     - docs/workflows/README.md
 
 checks:

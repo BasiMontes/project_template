@@ -570,7 +570,7 @@ export const VAR_MANIFEST: VarSpec[] = [
     required: false,
     critical: false,
     obtainHint: 'Supabase dashboard -> Database settings.',
-    note: 'Database password of the hosted project, for CLI migrations and backups. Nothing in the app base reads it: declared for the module or workflow that will.',
+    note: 'Database password of the hosted project, for CLI migrations and backups. Read by the operation workflows as a repository secret (docs/workflows/operations.md).',
   },
   {
     name: 'CRON_SECRET',
@@ -590,7 +590,7 @@ export const VAR_MANIFEST: VarSpec[] = [
     required: false,
     critical: false,
     obtainHint: 'Cloudflare dashboard -> R2.',
-    note: 'Cloudflare account that holds the backup bucket. Nothing in the app base reads it: declared for the module or workflow that will.',
+    note: 'Cloudflare account that holds the backup bucket. Read by the operation workflows as a repository secret (docs/workflows/operations.md).',
   },
   {
     name: 'R2_ACCESS_KEY_ID',
@@ -599,7 +599,7 @@ export const VAR_MANIFEST: VarSpec[] = [
     required: false,
     critical: false,
     obtainHint: 'Cloudflare dashboard -> R2 -> API tokens.',
-    note: 'Access key id of an R2 API token. Nothing in the app base reads it: declared for the module or workflow that will.',
+    note: 'Access key id of an R2 API token. Read by the operation workflows as a repository secret (docs/workflows/operations.md).',
   },
   {
     name: 'R2_SECRET_ACCESS_KEY',
@@ -608,7 +608,7 @@ export const VAR_MANIFEST: VarSpec[] = [
     required: false,
     critical: false,
     obtainHint: 'Shown once when the token is created.',
-    note: 'Secret of that R2 API token. Nothing in the app base reads it: declared for the module or workflow that will.',
+    note: 'Secret of that R2 API token. Read by the operation workflows as a repository secret (docs/workflows/operations.md).',
   },
   {
     name: 'R2_BUCKET',
@@ -617,7 +617,7 @@ export const VAR_MANIFEST: VarSpec[] = [
     required: false,
     critical: false,
     obtainHint: 'Cloudflare dashboard -> R2.',
-    note: 'Name of the backup bucket. Nothing in the app base reads it: declared for the module or workflow that will.',
+    note: 'Name of the backup bucket. Read by the operation workflows as a repository secret (docs/workflows/operations.md).',
   },
   {
     name: 'BACKUP_PASSPHRASE',
@@ -626,7 +626,7 @@ export const VAR_MANIFEST: VarSpec[] = [
     required: false,
     critical: false,
     obtainHint: 'Generate a long random string and store it away from the backups.',
-    note: 'Passphrase that encrypts database backups. Nothing in the app base reads it: declared for the module or workflow that will.',
+    note: 'Passphrase that encrypts database backups. Read by the operation workflows as a repository secret (docs/workflows/operations.md).',
   },
   {
     name: 'CLOUDFLARE_ACCOUNT_ID',

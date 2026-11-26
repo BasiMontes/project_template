@@ -2,10 +2,11 @@
 
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { minimumPasswordLength } from '@/platform/auth-policy';
 import { createClient } from '@/platform/supabase/client';
 import { Button } from '@/platform/ui/button';
 import { FieldGroup } from '@/platform/ui/field';
-import { authErrorMessage, minimumPasswordLength } from '../auth-errors';
+import { authErrorMessage } from '../auth-errors';
 import { CaptchaField } from '../captcha/captcha-field';
 import { useAuthForm } from '../use-auth-form';
 import { FormField } from './form-field';

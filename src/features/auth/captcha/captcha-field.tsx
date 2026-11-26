@@ -83,7 +83,7 @@ export function CaptchaField({ captcha }: { captcha: Captcha }) {
 
   return (
     <div className="flex min-h-16 flex-col justify-center gap-2">
-      <div ref={containerRef} />
+      <div ref={containerRef} data-testid="captcha_widget" />
       {failedAttempt === attempt && (
         <div role="alert" className="flex flex-col items-start gap-2 text-sm text-destructive">
           <p>The verification did not load.</p>

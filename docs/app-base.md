@@ -86,6 +86,7 @@ With your own SMTP you can edit the templates to link to `/auth/confirm?token_ha
 - [ ] Generate `DESIGN.md` with `/design-system` and apply its tokens in `src/app/globals.css`
 - [ ] Configure the hosted Supabase project
 - [ ] Point an uptime monitor at `/api/health`
+- [ ] Switch on the operation workflows you need: [`docs/workflows/operations.md`](workflows/operations.md)
 
 ## Known limits
 

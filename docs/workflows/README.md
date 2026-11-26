@@ -7,11 +7,15 @@
 
 ## Contenido
 
-| Documento                                        | Descripción                                                   |
-| ------------------------------------------------ | ------------------------------------------------------------- |
-| [environments.md](./environments.md)             | Ambientes de desarrollo (local, staging, producción)          |
-| [git-flow.md](./git-flow.md)                     | Flujo de trabajo Git para desarrollo AI-driven                |
-| [sync-openapi-guide.md](./sync-openapi-guide.md) | `bun run api:sync`: sincronizar el spec OpenAPI y sus tipos   |
+| Documento                                        | Descripción                                                     |
+| ------------------------------------------------ | --------------------------------------------------------------- |
+| [environments.md](./environments.md)             | Ambientes de desarrollo (local, staging, producción)            |
+| [operations.md](./operations.md)                 | Operar un proyecto desplegado: Vercel, Supabase, copias, avisos |
+| [hotfix.md](./hotfix.md)                         | Arreglo urgente en producción                                   |
+| [promotion.md](./promotion.md)                   | Promoción a producción con `bun run git:promote`                |
+| [e2e-flaky-triage.md](./e2e-flaky-triage.md)     | Qué hacer con un test de navegador intermitente                 |
+| [git-flow.md](./git-flow.md)                     | Flujo de trabajo Git para desarrollo AI-driven                  |
+| [sync-openapi-guide.md](./sync-openapi-guide.md) | `bun run api:sync`: sincronizar el spec OpenAPI y sus tipos     |
 
 ---
 

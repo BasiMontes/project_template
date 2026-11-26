@@ -180,6 +180,7 @@ updater:
     - README.md
     - cli/lib/variables-manifest.ts
     - .env.example
+    - docs/workflows/README.md
 
 checks:
   mcp_parity:

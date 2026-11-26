@@ -1,4 +1,4 @@
-export const minimumPasswordLength = 8;
+import { minimumPasswordLength } from '@/platform/auth-policy';
 
 export const genericAuthError = 'Something went wrong. Try again in a few seconds.';
 

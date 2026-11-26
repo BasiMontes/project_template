@@ -1,13 +1,35 @@
 #!/usr/bin/env bun
 /**
  * Runs the Playwright suite against the local Supabase stack, and nothing else: `bun run test:e2e [playwright args]`.
- * Variables inherited from the shell or from `.env` can point at a hosted project, so every one the app reads in
- * the browser is replaced here.
+ * Variables inherited from the shell or from `.env` can point at a hosted project, so the ones that reach an
+ * outside service are replaced here.
  */
 
+import { createECDH } from 'node:crypto';
 import process from 'node:process';
 
 const localHosts = new Set(['127.0.0.1', 'localhost']);
+
+// Set to empty rather than removed: an empty value also wins over the one in `.env`.
+const switchedOff = [
+  'NEXT_PUBLIC_SENTRY_DSN',
+  'NEXT_PUBLIC_POSTHOG_KEY',
+  'NEXT_PUBLIC_POSTHOG_HOST',
+  'NEXT_PUBLIC_TURNSTILE_SITE_KEY',
+  'RESEND_API_KEY',
+  'GMAIL_SMTP_APP_PASSWORD',
+  'STRIPE_SECRET_KEY',
+  'STRIPE_WEBHOOK_SECRET',
+  'STRIPE_PRICE_ID',
+] as const;
+
+// A new pair on every run, so push screens can be tested with no real key.
+function throwawayPushKeys() {
+  const pair = createECDH('prime256v1');
+  const publicKey = pair.generateKeys('base64url');
+  const privateKey = Buffer.from(pair.getPrivateKey('hex').padStart(64, '0'), 'hex').toString('base64url');
+  return { NEXT_PUBLIC_VAPID_PUBLIC_KEY: publicKey, VAPID_PRIVATE_KEY: privateKey, VAPID_SUBJECT: 'mailto:e2e@example.test' };
+}
 
 function readStatus(status: string): Map<string, string> {
   return new Map([...status.matchAll(/^([A-Z_]+)="?([^"\n]*)"?$/gm)].map(match => [match[1], match[2]]));
@@ -25,11 +47,10 @@ export function e2eEnvironment({ status, inherited }: { status: string, inherite
     ...inherited,
     NEXT_PUBLIC_SUPABASE_URL: url,
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: key,
+    SUPABASE_SECRET_KEY: stack.get('SECRET_KEY') ?? '',
     E2E_MAILBOX_URL: mailbox,
-    NEXT_PUBLIC_SENTRY_DSN: '',
-    NEXT_PUBLIC_POSTHOG_KEY: '',
-    NEXT_PUBLIC_POSTHOG_HOST: '',
-    NEXT_PUBLIC_TURNSTILE_SITE_KEY: '',
+    ...Object.fromEntries(switchedOff.map(name => [name, ''])),
+    ...throwawayPushKeys(),
   };
 }
 

@@ -26,7 +26,7 @@ export default antfu(
     nextjs: true,
     // Files a CLI writes and rewrites in its own layout. Never autofix them: an automatic fix once turned a
     // shadcn `useMemo` callback async and broke the component. Oxlint still checks the layer rules there.
-    ignores: [...BASE_ESLINT_OPTIONS.ignores, 'supabase/config.toml', 'src/platform/ui/**'],
+    ignores: [...BASE_ESLINT_OPTIONS.ignores, 'supabase/config.toml', 'src/platform/ui/**', 'modules/**'],
   },
   CLI_IMPORT_CLOSURE,
   GUARD_RULES,

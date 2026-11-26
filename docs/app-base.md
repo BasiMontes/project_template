@@ -75,9 +75,23 @@ With your own SMTP you can edit the templates to link to `/auth/confirm?token_ha
 | `bun run test:app:random` | App tests in a random order (also nightly in CI) |
 | `bun run test:e2e` | Browser tests against the local stack, and only against it |
 | `bun run test:e2e:smoke` | The `@smoke` subset |
+| `bun run test:db` | SQL tests of row level security and grants, under `supabase/tests` |
 | `bun run ci:e2e-wallclock` | How long the CI browser tests take |
 
 `test:e2e` builds the app, so port 3000 must be free. It replaces the Supabase, Sentry, PostHog and Turnstile variables, so it never reaches a hosted service. How to handle a flaky scenario: [`docs/workflows/e2e-flaky-triage.md`](workflows/e2e-flaky-triage.md).
+
+## Optional modules
+
+The base ships without payments or push. Add what the project needs, with the local stack running:
+
+| Command | Adds |
+| --- | --- |
+| `bun run module:add stripe` | Subscriptions with Stripe: checkout, customer portal and signed webhook |
+| `bun run module:add web-push` | Web Push notifications with a service worker |
+
+It copies the module from `modules/`, dates and applies its migration, declares its dependencies and regenerates the database types. It never overwrites a file, and nothing removes a module: add it on a branch, and dropping the branch undoes it (the local database needs `supabase db reset`). Each module explains its setup in `docs/modules/<name>.md`.
+
+After changing a module or the base, `bun run modules:verify` installs each one, and all together, on a throwaway copy and runs every check. It resets the local database.
 
 ## Before the first release
 

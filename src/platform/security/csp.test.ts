@@ -53,6 +53,10 @@ describe('buildContentSecurityPolicy', () => {
     expect(policy).not.toContain('report-uri');
   });
 
+  test('lets the app register its own service worker, and no other', () => {
+    expect(directive(production, 'worker-src')).toBe('worker-src \'self\'');
+  });
+
   test('locks down framing, plugins and the base URL', () => {
     expect(production).toContain('frame-ancestors \'none\'');
     expect(production).toContain('object-src \'none\'');

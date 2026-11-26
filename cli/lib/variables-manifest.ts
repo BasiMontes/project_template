@@ -655,7 +655,7 @@ export const VAR_MANIFEST: VarSpec[] = [
     required: false,
     critical: false,
     obtainHint: 'Stripe dashboard -> Developers -> API keys.',
-    note: 'Stripe secret key. Use a test key outside production. Nothing in the app base reads it: declared for the module or workflow that will.',
+    note: 'Stripe secret key. Use a test key outside production. Read by the stripe module (bun run module:add stripe).',
   },
   {
     name: 'STRIPE_WEBHOOK_SECRET',
@@ -665,7 +665,7 @@ export const VAR_MANIFEST: VarSpec[] = [
     required: false,
     critical: false,
     obtainHint: 'Stripe dashboard -> Developers -> Webhooks.',
-    note: 'Signing secret of the Stripe webhook endpoint. Nothing in the app base reads it: declared for the module or workflow that will.',
+    note: 'Signing secret of the Stripe webhook endpoint. Read by the stripe module (bun run module:add stripe).',
   },
   {
     name: 'STRIPE_PRICE_ID',
@@ -675,7 +675,7 @@ export const VAR_MANIFEST: VarSpec[] = [
     required: false,
     critical: false,
     obtainHint: 'Stripe dashboard -> Product catalogue.',
-    note: 'Price the checkout sells. Nothing in the app base reads it: declared for the module or workflow that will.',
+    note: 'Price the checkout sells. Read by the stripe module (bun run module:add stripe).',
   },
   // --- WEB PUSH - VAPID (optional module) ---
   {
@@ -686,7 +686,7 @@ export const VAR_MANIFEST: VarSpec[] = [
     required: false,
     critical: false,
     obtainHint: 'Generate a VAPID key pair.',
-    note: 'VAPID public key for push subscriptions. Nothing in the app base reads it: declared for the module or workflow that will.',
+    note: 'VAPID public key for push subscriptions. Read by the web-push module (bun run module:add web-push).',
   },
   {
     name: 'VAPID_PRIVATE_KEY',
@@ -696,7 +696,7 @@ export const VAR_MANIFEST: VarSpec[] = [
     required: false,
     critical: false,
     obtainHint: 'Generate a VAPID key pair.',
-    note: 'VAPID private key that signs push messages. Nothing in the app base reads it: declared for the module or workflow that will.',
+    note: 'VAPID private key that signs push messages. Read by the web-push module (bun run module:add web-push).',
   },
   {
     name: 'VAPID_SUBJECT',
@@ -706,7 +706,7 @@ export const VAR_MANIFEST: VarSpec[] = [
     required: false,
     critical: false,
     obtainHint: 'An address you own.',
-    note: 'Contact sent with push messages (mailto: or https:). Nothing in the app base reads it: declared for the module or workflow that will.',
+    note: 'Contact sent with push messages (mailto: or https:). Read by the web-push module (bun run module:add web-push).',
   },
   // --- TEST USERS PER ENVIRONMENT (optional) ---
   {

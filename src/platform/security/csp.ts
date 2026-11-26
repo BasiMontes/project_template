@@ -27,6 +27,8 @@ export function buildContentSecurityPolicy({ nonce, isDev, supabaseUrl, turnstil
     'frame-ancestors \'none\'',
     'form-action \'self\'',
     'font-src \'self\'',
+    // Without it a service worker falls back to `script-src`, where `strict-dynamic` ignores `self`.
+    'worker-src \'self\'',
     'img-src \'self\' data: blob:',
     // A nonce cannot cover inline style attributes, and style injection is a far weaker vector than script injection.
     'style-src \'self\' \'unsafe-inline\'',

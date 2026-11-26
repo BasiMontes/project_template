@@ -1,4 +1,24 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "extends": ["./.oxlintrc.base.json"]
+  "extends": ["./.oxlintrc.base.json"],
+  "ignorePatterns": [
+    "node_modules",
+    "dist",
+    "test-results",
+    "playwright-report",
+    "allure-results",
+    "allure-report",
+    "reports",
+    "cli/legacy/**",
+    "**/*.min.js",
+    "**/*.md",
+    ".github/**",
+    "api/openapi-types.ts",
+    "src/types/supabase.ts",
+    ".claude/worktrees/**",
+    ".claude/skills/**",
+    ".agents/skills/**",
+    "docs/mcp/**",
+    "modules/**"
+  ]
 }

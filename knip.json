@@ -5,9 +5,10 @@
     "scripts/**/*.ts",
     "eslint.config.tooling.mjs",
     ".opencode/plugins/personality-reinject.js",
-    ".pi/extensions/agentic-dev.js"
+    ".pi/extensions/agentic-dev.js",
+    "public/sw.js"
   ],
-  "ignore": [".agents/**"],
+  "ignore": [".agents/**", "modules/**"],
   "ignoreIssues": {
     "cli/**": ["files", "exports", "types"],
     "scripts/**": ["files", "exports", "types"],

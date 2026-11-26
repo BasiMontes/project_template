@@ -4,6 +4,7 @@ import { e2eEnvironment } from './e2e.ts';
 const status = [
   'API_URL="http://127.0.0.1:54321"',
   'PUBLISHABLE_KEY="sb_publishable_local"',
+  'SECRET_KEY="sb_secret_local"',
   'MAILPIT_URL="http://127.0.0.1:54324"',
 ].join('\n');
 
@@ -31,6 +32,23 @@ describe('e2eEnvironment', () => {
       NEXT_PUBLIC_POSTHOG_HOST: '',
       NEXT_PUBLIC_TURNSTILE_SITE_KEY: '',
     });
+  });
+
+  test('uses the local secret key, and never one for email, payments or push', () => {
+    const real = { ...inherited, SUPABASE_SECRET_KEY: 'real', RESEND_API_KEY: 'real', GMAIL_SMTP_APP_PASSWORD: 'real', STRIPE_SECRET_KEY: 'real', STRIPE_WEBHOOK_SECRET: 'real', VAPID_PRIVATE_KEY: 'real', NEXT_PUBLIC_VAPID_PUBLIC_KEY: 'real' };
+
+    const env = e2eEnvironment({ status, inherited: real });
+
+    expect(env.SUPABASE_SECRET_KEY).toBe('sb_secret_local');
+    expect(Object.values(env)).not.toContain('real');
+  });
+
+  test('makes a push key pair of the right shape for each run', () => {
+    const first = e2eEnvironment({ status, inherited });
+
+    expect(Buffer.from(first.NEXT_PUBLIC_VAPID_PUBLIC_KEY, 'base64url')).toHaveLength(65);
+    expect(Buffer.from(first.VAPID_PRIVATE_KEY, 'base64url')).toHaveLength(32);
+    expect(e2eEnvironment({ status, inherited }).VAPID_PRIVATE_KEY).not.toBe(first.VAPID_PRIVATE_KEY);
   });
 
   test('accepts the older name of the mailbox', () => {

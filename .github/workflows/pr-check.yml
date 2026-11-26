@@ -87,6 +87,10 @@ jobs:
         timeout-minutes: 8
         run: supabase start -x realtime,storage-api,imgproxy,studio,logflare,vector,edge-runtime,postgres-meta,supavisor
 
+      # SQL tests under `supabase/tests` (row level security and grants). Passes while there are none.
+      - name: Database tests
+        run: bun run test:db
+
       - name: End-to-end tests
         id: e2e
         run: bun run test:e2e

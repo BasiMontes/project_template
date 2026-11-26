@@ -36,6 +36,7 @@
   ],
   "exclude": [
     "node_modules",
+    "modules",
     "packages/*/node_modules",
     "packages/*/dist",
     "packages/guard-example"

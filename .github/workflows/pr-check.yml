@@ -1,0 +1,54 @@
+name: PR Check
+
+# The gate `bun run git:promote` reads (`promotion.workflow` in
+# .agents/project.yaml): it runs on the source branch after every merge. The job
+# id `quality` is declared in `git_strategy.policy.required_checks`.
+
+on:
+  pull_request:
+    branches: [main, staging]
+  push:
+    branches: [staging]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-check-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  quality:
+    name: quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: .bun-version
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      # `.claude/skills` is a generated, gitignored alias: a fresh checkout never
+      # has it and `agents:compat:check` fails without it. Fail if regenerating
+      # touched anything tracked.
+      - name: Generate harness surfaces
+        run: |
+          bun run agents:compat
+          if [ -n "$(git status --porcelain)" ]; then
+            echo "agents:compat changed committed files; run it locally and commit the result:"
+            git status --porcelain
+            exit 1
+          fi
+
+      - name: Repo checks
+        run: bun run repo:check
+
+      - name: Tests
+        run: bun run test

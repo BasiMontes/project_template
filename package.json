@@ -36,7 +36,7 @@
     "lint:fix": "eslint --cache --cache-location node_modules/.cache/eslint/.eslintcache --fix .",
     "onboarding": "bun scripts/onboarding.ts",
     "prepare": "husky && bun scripts/harness-env.ts --placeholders",
-    "repo:check": "bun run adr:check && bun run cycles:check && bun scripts/tooling-check.ts repo && bun run vars:check && bun run vars:env:check && bun run vars:schema:check && bun run skills:check && bun run skills:registry:check && bun run docs:check && bun run shared:check && bun run instructions:check && bun run agents:compat:check && bun run agents:schema:check && bun run guard:manifest:check && bun run guard:example:check",
+    "repo:check": "bun run adr:check && bun run cycles:check && bun run knip:check && bun scripts/tooling-check.ts repo && bun run vars:check && bun run vars:env:check && bun run vars:schema:check && bun run skills:check && bun run skills:registry:check && bun run docs:check && bun run shared:check && bun run instructions:check && bun run agents:compat:check && bun run agents:schema:check && bun run guard:manifest:check && bun run guard:example:check",
     "repo:fix": "bun run format:fix && bun run lint:fix && bun run types:check && bun run vars:check && bun run vars:env:check && bun run vars:schema && bun run skills:check && bun run skills:registry:check && bun run docs:check && bun run instructions:check && bun run agents:compat:check",
     "setup:doctor": "bun cli/doctor.ts",
     "setup": "bun cli/preflight.ts --for setup --gate && bun cli/install.ts",
@@ -66,7 +66,10 @@
     "adr:reconcile": "bun scripts/adr-reconcile.ts",
     "cycles:check": "bun scripts/check-import-cycles.ts",
     "git:checks": "bun scripts/required-checks.ts",
-    "git:promote": "bun scripts/git-promote.ts"
+    "git:promote": "bun scripts/git-promote.ts",
+    "context:stale": "bun scripts/check-map-staleness.ts",
+    "jira:closure-evidence": "bun scripts/check-closure-evidence.ts",
+    "knip:check": "knip --no-progress"
   },
   "dependencies": {
     "@clack/prompts": "^1.8.1",
@@ -83,6 +86,7 @@
     "@types/node": "^25.9.9",
     "eslint": "^10.14.0",
     "husky": "^9.1.7",
+    "knip": "^6.47.0",
     "lint-staged": "^17.6.0",
     "oxlint": "1.94.0",
     "prettier": "^3.9.10",

@@ -42,6 +42,10 @@ A UI story whose screen has no row in `.context/design/master-design-plan.md`, o
 
 Whatever `git_strategy.policy.direct_push_to_protected` resolves to, a promotion runs through `bun run git:promote`: dry run first, `--yes` only after the user confirms. Never promote without a finished green CI run, never with a placeholder identity, never a code commit without its `(#PR)`. `docs/workflows/promotion.md` owns the mechanics.
 
+## Jira setup: story text fields
+
+Acceptance criteria, scope, out of scope and business rules live in their own Jira fields, declared in `.agents/jira-required.yaml`. On a new Jira site create each one as a **Paragraph** field: a short text field cuts at 255 characters and real Gherkin never fits. Check one by writing a long scenario and reading it back.
+
 ## Working rules
 
 Each one comes from a mistake already paid for.

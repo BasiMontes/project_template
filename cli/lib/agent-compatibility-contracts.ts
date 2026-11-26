@@ -312,7 +312,7 @@ const EVERY_HOST: Record<KnownMcpId, NormalizedMcpServer> = {
   n8n: server({
     transport: 'stdio',
     command: 'npx',
-    args: ['-y', 'n8n-mcp'],
+    args: ['-y', 'n8n-mcp@2.102.0'],
     envLoader: true,
     dependsOn: ['N8N_API_URL', 'N8N_API_KEY'],
     literalEnv: { ...N8N_LITERAL_ENV },

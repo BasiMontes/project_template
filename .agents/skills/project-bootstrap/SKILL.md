@@ -14,7 +14,7 @@ complementary_categories:
 # truncation). It is the only copy of the B0 to B10 rules; the body points here and the
 # references cite them by code.
 compact_rules: |
-  - **B0. Brownfield guard (fail-closed).** Run `bun run bootstrap:guard` at entry, before the session plan, and record its verdict and exit code in `plan.md`. Exit 2 (`existing-app`: an adoption lock, an app `package.json` or app files) refuses the base phases (backend setup and frontend setup: tables, RLS, seed, clients, `middleware.ts` / `proxy.ts`, layout, theme, `tailwind.config`, `shadcn init`, `next@latest`, README, demo pages, demo credentials). Quote the signals and route to `/project-adoption` (design identity: `/design-system extract`). The add-on phases stay available and read `stack:`. A base phase runs only on a plan that recorded exit 0, so a missing verdict means refused. Never override the verdict by reading the tree yourself.
+  - **B0. Brownfield guard (fail-closed).** Run `bun run bootstrap:guard` at entry, before the session plan, and record its verdict and exit code in `plan.md`. Exit 2 (`existing-app`: an adoption lock, an app `package.json` or app files) refuses the base phases (backend setup and frontend setup: tables, RLS, seed, clients, `middleware.ts` / `proxy.ts`, layout, theme, `tailwind.config`, `shadcn init`, `next@latest`, README, demo pages, demo credentials). Quote the signals and route to `/project-adoption` (design identity: `/design-system extract`). Exit 2 with `template-base` (the app that ships with the template) refuses the base phases too, with nothing to adopt: continue with `/project-foundation`, `/design-system` and `/sprint-development`. The add-on phases stay available and read `stack:`. A base phase runs only on a plan that recorded exit 0, so a missing verdict means refused. Never override the verdict by reading the tree yourself.
   - **B1.** A new project uses the GUARD default layout (`agentic-dev-core/references/guard-architecture.md` §1: `src/app`, `src/features`, `src/adapters`, `src/platform`), with the example already inserted by the installer. The backend `api/`, `schemas/` and `db/` boundaries are its layer map (`api/` routes in `app`, `schemas/` and domain in `features`, `db/` in `adapters`), and the design-system structure stays in the frontend. That structure is framework architecture, and AGENTS.md §2 SIMPLICITY FIRST exempts it from the ban on speculative abstraction.
   - **B2.** Validate env vars at boot (Zod or an equivalent schema check). A missing variable that passes silently shows up as a cryptic production failure far from its cause.
   - **B3.** Never clobber existing scaffolding. B0 refuses the base phases on an existing app, so this rule binds the add-ons and a resumed greenfield run. Detect prior state under `app/`, `lib/` and `db/`, apply upsert semantics, patch surgically and keep the user's edits.
@@ -132,7 +132,7 @@ The skill is project-scope, so there is no `<scope>` segment. Session state live
 The base phases run only on a repo with no application yet. A script gives the verdict, not the agent reading the tree, because a gate the gated agent can satisfy by writing a plausible value is no gate (`AGENTS.md` §3, gate design):
 
 ```bash
-bun run bootstrap:guard   # exit 0 = greenfield · exit 2 = existing app (signals listed) · --json for the same as JSON
+bun run bootstrap:guard   # exit 0 = greenfield · exit 2 = existing app or template base (named) · --json for the same as JSON
 ```
 
 Any one signal is enough (`cli/lib/bootstrap-guard.ts`): the adoption lock (`.template/installer.lock.json` records `adopted: true`); a `package.json` declaring `next` or `react` at the repo root, at the declared `stack.app_root` or under `apps/*` / `packages/*`; or app files under that root (a route tree, `middleware` / `proxy`, a Tailwind config, `components.json`, a migration directory holding files).
@@ -141,6 +141,7 @@ Any one signal is enough (`cli/lib/bootstrap-guard.ts`): the adoption lock (`.te
 |---|---|---|
 | exit 0, `greenfield` | run as written | run as written |
 | exit 2, `existing-app` | Refused. Quote the signals, name what the phase would have overwritten, route to `/project-adoption` (and to `/design-system extract` when the request was about the UI's look) | available, reading `stack:` |
+| exit 2, `template-base` | Refused: the app base is already here (`docs/app-base.md`). Nothing to adopt: continue with `/project-foundation`, `/design-system`, `/sprint-development` | available, reading `stack:` |
 
 The guard runs once, at entry, in the same turn as Phase 0: after Phase 0 finds no prior session, or after the user picks restart. Its verdict and exit code go into `plan.md` under `## Inputs` (`Bootstrap guard: greenfield, exit 0, <date>`). A resumed run keeps the verdict its plan recorded, because the app the guard would see by then is this skill's own output. A restart keeps the verdict the archived plan recorded, for the same reason. A run with no prior plan runs the guard fresh, and so does a base-phase reference read with no plan at all (a standalone "set up the frontend" request, a subagent briefed with one reference).
 

@@ -19,4 +19,16 @@ import antfu from '@antfu/eslint-config';
 
 import { BASE_ESLINT_OPTIONS, CLI_IMPORT_CLOSURE, GUARD_RULES, GUARD_SHAPE } from './eslint.config.base.js';
 
-export default antfu({ ...BASE_ESLINT_OPTIONS }, CLI_IMPORT_CLOSURE, GUARD_RULES, GUARD_SHAPE);
+export default antfu(
+  {
+    ...BASE_ESLINT_OPTIONS,
+    react: true,
+    nextjs: true,
+    // Files a CLI writes and rewrites in its own layout. Never autofix them: an automatic fix once turned a
+    // shadcn `useMemo` callback async and broke the component. Oxlint still checks the layer rules there.
+    ignores: [...BASE_ESLINT_OPTIONS.ignores, 'supabase/config.toml', 'src/platform/ui/**'],
+  },
+  CLI_IMPORT_CLOSURE,
+  GUARD_RULES,
+  GUARD_SHAPE,
+);

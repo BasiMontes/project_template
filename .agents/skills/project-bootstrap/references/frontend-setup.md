@@ -8,6 +8,8 @@ The user-facing templates below are written in English. Say them in the language
 
 ## Entry guard: greenfield only
 
+A project made from a template that ships its app base gets the `template-base` verdict: this phase does not run there. Its stack is the `stack:` block of `.agents/project.yaml` (Tailwind v4, GUARD layers under `src/`), not the one this page installs, and `docs/app-base.md` describes it.
+
 This phase only creates things (`next@latest`, `tailwind.config` and `globals.css` from `DESIGN.md`, `shadcn init`, the layout, `/login` with demo credentials, `middleware.ts`, the demo pages, the README), so on an existing app it would overwrite real work. A script owns the verdict, not your reading of the file tree (`SKILL.md`, "Entry gate", rule **B0**). Before any step:
 
 - `.session/project-bootstrap/plan.md` has the line `Bootstrap guard: greenfield, exit 0`: continue.

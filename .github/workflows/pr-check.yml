@@ -2,7 +2,8 @@ name: PR Check
 
 # The gate `bun run git:promote` reads (`promotion.workflow` in
 # .agents/project.yaml): it runs on the source branch after every merge. The job
-# id `quality` is declared in `git_strategy.policy.required_checks`.
+# ids `quality` and `e2e` are declared in `git_strategy.policy.required_checks`.
+# No job here reads a secret: the tests run against a local Supabase stack.
 
 on:
   pull_request:
@@ -52,3 +53,79 @@ jobs:
 
       - name: Tests
         run: bun run test
+
+      - name: Build without any secret
+        run: bun run build
+
+  e2e:
+    name: e2e
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: quality
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: .bun-version
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Install the browser
+        run: bunx playwright install --with-deps chromium
+
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+        with:
+          # Keep it equal to the CLI the team runs: `supabase/config.toml` keys change between versions.
+          version: '2.109.1'
+
+      # Only what the suite touches: database, auth, REST, the gateway and the mailbox.
+      - name: Start local Supabase
+        timeout-minutes: 8
+        run: supabase start -x realtime,storage-api,imgproxy,studio,logflare,vector,edge-runtime,postgres-meta,supavisor
+
+      - name: End-to-end tests
+        id: e2e
+        run: bun run test:e2e
+
+      # With a green suite there must be a report: otherwise the budget would be skipped in silence.
+      - name: e2e flakiness budget
+        if: ${{ !cancelled() }}
+        run: bun scripts/e2e-flaky-budget.ts ${{ steps.e2e.outcome == 'success' && '--require-report' || '' }}
+
+      - name: Upload the Playwright report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
+          if-no-files-found: ignore
+
+      # `supabase stop` removes the containers, and the cause of a 5xx only lives in their logs.
+      - name: Collect Supabase logs
+        if: always()
+        run: |
+          mkdir -p supabase-logs
+          for container in $(docker ps -a --format '{{.Names}}' | grep '^supabase_' || true); do
+            docker logs "$container" 2>&1 |
+              sed -E 's/eyJ[A-Za-z0-9_.-]+/[jwt]/g; s/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/[email]/g' > "supabase-logs/$container.log"
+          done
+
+      - name: Upload Supabase logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: supabase-logs
+          path: supabase-logs/
+          retention-days: 7
+          if-no-files-found: ignore
+
+      - name: Stop Supabase
+        if: always()
+        run: supabase stop

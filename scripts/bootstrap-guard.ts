@@ -14,7 +14,7 @@
  *
  * EXIT CODES
  *   0  greenfield: the base phases may run
- *   2  existing app: the base phases are refused
+ *   2  existing app, or the app base this template ships: the base phases are refused
  *   1  bad arguments
  */
 
@@ -36,6 +36,12 @@ if (args.includes('--json')) {
 else if (result.verdict === 'greenfield') {
   process.stdout.write(`Verdict: greenfield (no application found; inspected: ${result.inspected.join(', ')})\n`);
   process.stdout.write('The /project-bootstrap base phases may run.\n');
+}
+else if (result.verdict === 'template-base') {
+  process.stdout.write('Verdict: template-base\n');
+  process.stdout.write('This project already has the app base of its template (package.json: agenticAppBase), so the /project-bootstrap base phases (backend setup, frontend setup) are refused: they would overwrite it.\n');
+  process.stdout.write('There is nothing to adopt. Continue with /project-foundation, /design-system and /sprint-development; docs/app-base.md explains the base.\n');
+  process.stdout.write('The add-on phases (OpenAPI, API routes, bearer auth, env URLs, Supabase types) stay available and read the stack: block.\n');
 }
 else {
   process.stdout.write('Verdict: existing-app\n');

@@ -35,18 +35,18 @@ stack:
   database:
     engine: postgres
     provider: supabase
-    schema_source: live
-    migrations_dir: null
-    migrations_tool: supabase-mcp
+    schema_source: migrations
+    migrations_dir: supabase/migrations
+    migrations_tool: supabase-cli
     types_path: src/types/supabase.ts
   ui:
-    css: tailwind-v3
+    css: tailwind-v4
     kit: shadcn
     icons: lucide
   hosting: vercel
   ci: github-actions
   local_build: true
-  test_runner: null
+  test_runner: bun
   conventions:
     import_alias: '@/'
     testid_style: null
@@ -103,7 +103,7 @@ git_strategy:
     admin_bypass: false
     require_pr_reviews: 1
     accepted_divergences: []
-    required_checks: [quality]
+    required_checks: [quality, e2e]
   branch_prefixes:
     precedence: [feat, fix, refactor, test, docs, chore]
     naming_with_key: '{prefix}/{ISSUE-KEY}-{kebab-slug}'
@@ -173,6 +173,11 @@ updater:
     - .agents/skills/sprint-development/SKILL.md
     - .agents/skills/sprint-development/references/live-ui-identity.md
     - .agents/skills/sprint-development/references/live-ui-validation.md
+    - cli/lib/bootstrap-guard.ts
+    - scripts/bootstrap-guard.ts
+    - .agents/skills/project-bootstrap/SKILL.md
+    - .agents/skills/project-bootstrap/references/frontend-setup.md
+    - README.md
 
 checks:
   mcp_parity:

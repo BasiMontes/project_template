@@ -26,6 +26,9 @@
  *     app root: a route tree, a middleware / proxy, a Tailwind config, a
  *     `components.json`, a migration directory holding files.
  *
+ * A repo whose root `package.json` sets `agenticAppBase: true` ships its app base: the verdict is
+ * `template-base`. The base phases are refused the same way, and there is nothing to adopt.
+ *
  * A greenfield checkout (the boilerplate, or a project scaffolded from it
  * before `/project-bootstrap`) has none of them. Once the bootstrap's own
  * phases create the app, the guard reads `existing-app` too; that is why the
@@ -41,7 +44,7 @@ import { detectStack, readStack } from './stack-descriptor.ts';
 // TYPES
 // ============================================================================
 
-export type GuardVerdict = 'greenfield' | 'existing-app';
+export type GuardVerdict = 'greenfield' | 'existing-app' | 'template-base';
 
 export type GuardSignalKind = 'adoption-lock' | 'app-package' | 'app-files';
 
@@ -143,6 +146,17 @@ function appDependency(file: string): string | null {
 // GUARD
 // ============================================================================
 
+/** True when the root `package.json` declares the app base this template ships. Never throws. */
+function shipsAppBase(repoRoot: string): boolean {
+  try {
+    const parsed = JSON.parse(readFileSync(join(repoRoot, 'package.json'), 'utf8')) as { agenticAppBase?: unknown };
+    return parsed.agenticAppBase === true;
+  }
+  catch {
+    return false;
+  }
+}
+
 /** Inspect a repo and say whether an application already lives in it. Never throws. */
 export function detectExistingApp(repoRoot: string): GuardResult {
   const signals: GuardSignal[] = [];
@@ -178,5 +192,7 @@ export function detectExistingApp(repoRoot: string): GuardResult {
     }
   }
 
-  return { verdict: signals.length > 0 ? 'existing-app' : 'greenfield', signals, inspected: roots };
+  if (signals.length === 0) { return { verdict: 'greenfield', signals, inspected: roots }; }
+  const isTemplateBase = shipsAppBase(repoRoot) && !readAdoptionLock(repoRoot);
+  return { verdict: isTemplateBase ? 'template-base' : 'existing-app', signals, inspected: roots };
 }

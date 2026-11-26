@@ -51,6 +51,12 @@ bunx create-agentic-dev@latest <your-repo-name>
 <br />
 <br />
 
+## The app is already here
+
+This template ships a working app base: accounts, security headers, error reporting and analytics behind a cookie choice, email and a health check. Start with **[docs/app-base.md](docs/app-base.md)** to run it.
+
+So skip the scaffolding step of the path below: `/project-bootstrap` refuses to overwrite the base. Define the product with `/project-foundation`, its look with `/design-system`, and build story by story with `/sprint-development`.
+
 ## Prerequisites
 
 Before running `bunx create-agentic-dev@latest` or `bun install && bun setup`, install the **blockers**. The installer's preflight checks everything else in seconds and shows each missing piece with the command that fixes it, before anything is written (rows and verdicts: [`INSTALLER.md`](INSTALLER.md#what-the-preflight-checks)), but front-loading these saves a fail-and-retry loop.

@@ -9,9 +9,12 @@ The stack and the folder conventions are the `stack:` block of [`.agents/project
 Requirements: the Bun version in `.bun-version`, Docker (or a compatible runtime) and the Supabase CLI installed on the machine. CI pins a CLI version in `.github/workflows/pr-check.yml`: keep yours equal, because the keys of `supabase/config.toml` change between versions.
 
 1. `bun install`
-2. `bun run db:start`
-3. Copy `.env.example` to `.env` and set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` with the values of `supabase status`.
-4. `bun run dev`, then open `http://localhost:3000`. Local emails land in the mailbox whose address `supabase status` prints.
+2. In a new project, `bun run project:name <name>`. Projects that keep the same Supabase `project_id` share one local database.
+3. `bun run db:start`
+4. Copy `.env.example` to `.env` (`bun run setup` already does) and set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` with the values of `supabase status`.
+5. `bun run dev`, then open `http://localhost:3000`. Local emails land in the mailbox whose address `supabase status` prints.
+
+Only one local stack can run at a time, because every project uses the same ports. `bun run db:types` reads the local database and ignores the hosted `SUPABASE_DB_PASSWORD` of `.env`.
 
 Variables already exported in your shell win over `.env`. A terminal that loaded another project's variables points this app at that project.
 
@@ -95,7 +98,7 @@ After changing a module or the base, `bun run modules:verify` installs each one,
 
 ## Before the first release
 
-- [ ] Name the app: `src/app/layout.tsx` metadata, the home page, `src/app/icon.svg`, `project_id` in `supabase/config.toml`
+- [ ] Name the app for its users: `src/app/layout.tsx` metadata, the home page, `src/app/icon.svg`
 - [ ] Replace the placeholder texts in `src/app/privacy` and `src/app/cookies`
 - [ ] Generate `DESIGN.md` with `/design-system` and apply its tokens in `src/app/globals.css`
 - [ ] Configure the hosted Supabase project

@@ -34,19 +34,29 @@
 
 <div align="center">
 
-### Get started in one command
+### Create a project from this template
 
 </div>
+
+On GitHub, press **Use this template** on your copy of this repository and clone the new one. Then, in its folder:
 
 ```bash
-bunx create-agentic-dev@latest <your-repo-name>
+bun install
+bun run project:name <your-app>   # package, project config and local database
+bun run setup                     # agents, community skills, .env, MCP servers
+bun run db:start
 ```
 
-<div align="center">
+Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in `.env` with the values `supabase status` prints, and check the result:
 
-<sub><b>One command.</b> Downloads · scrubs git history · renames the project · runs <code>bun install</code> · hands off to <code>bun setup</code>, which opens a local page when the terminal has a screen. <code>@latest</code> is explicit but optional — <code>bunx</code> resolves the <code>latest</code> dist-tag by default.</sub>
+```bash
+bun run repo:check && bun run test
+bun run dev
+```
 
-</div>
+Without a copy on GitHub: run `git archive HEAD | tar -x -C <empty-folder>` here, then `git init` in that folder and follow the same steps.
+
+> Do not use `bunx create-agentic-dev`: it creates a project from the original boilerplate, which has no app.
 
 <br />
 <br />
@@ -59,7 +69,7 @@ So skip the scaffolding step of the path below: `/project-bootstrap` refuses to 
 
 ## Prerequisites
 
-Before running `bunx create-agentic-dev@latest` or `bun install && bun setup`, install the **blockers**. The installer's preflight checks everything else in seconds and shows each missing piece with the command that fixes it, before anything is written (rows and verdicts: [`INSTALLER.md`](INSTALLER.md#what-the-preflight-checks)), but front-loading these saves a fail-and-retry loop.
+Before running `bun run setup`, install the **blockers**. The installer's preflight checks everything else in seconds and shows each missing piece with the command that fixes it, before anything is written (rows and verdicts: [`INSTALLER.md`](INSTALLER.md#what-the-preflight-checks)), but front-loading these saves a fail-and-retry loop.
 
 ### Blockers (the preflight stops before anything is written)
 
@@ -134,17 +144,13 @@ Quote any value that contains a `#` (`PASSWORD="pass#word"`): varlock cuts an un
 
 | Goal                                                               | What to read / run                                                                                                                                                                                      |
 | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Start a new project — magic command (recommended)**              | `bunx create-agentic-dev@latest <your-repo-name>` — official scaffolder ([npm](https://www.npmjs.com/package/create-agentic-dev))                                                                       |
-| **Start a new project — GitHub "Use this template"**               | Click [**Use this template**](https://github.com/upex-galaxy/agentic-dev-boilerplate/generate) → clone your new repo → `bun install && bun setup` (see [Other ways to start](#other-ways-to-start)) |
+| **Start a new project** | [Create a project from this template](#create-a-project-from-this-template) |
 | **Adopt an existing app** (Next.js + Postgres family, on bun)      | From the app's repo root: `bunx create-agentic-dev@latest --adopt`, then the `project-adoption` skill (see [Adopt an existing app](#adopt-an-existing-app))                                              |
-| **Contribute to the boilerplate itself**                           | `git clone …` then `bun install && bun setup` (see [Other ways to start](#other-ways-to-start))                                                                                                     |
 | **See the repo's mental model before touching anything** (~30 min) | `bun run onboarding` — opens `docs/onboarding.html` with sidebar nav (also published as the hub's [start-here page](https://upex-galaxy.github.io/agentic-dev-boilerplate/onboarding.html)) |
 | **Read the visual docs hub** (one deck per workflow skill)         | [https://upex-galaxy.github.io/agentic-dev-boilerplate/](https://upex-galaxy.github.io/agentic-dev-boilerplate/)                                                                                                                                  |
 | **Methodology / philosophy / extension guide** (~25 min)           | [`docs/agentic-development-engineering.md`](docs/agentic-development-engineering.md)                                                                                                                    |
 | **Troubleshooting the installer**                                  | [`INSTALLER.md`](INSTALLER.md)                                                                                                                                                                          |
 | **You're an AI agent**                                             | [`AGENTS.md`](AGENTS.md) (always-on core: binding rules + router, auto-loaded each session on every supported harness; the detail lives in `.agents/instructions/`, read on demand) + [`CONTEXT.md`](CONTEXT.md) (knowledge map) |
-
-> First-timers, use the scaffolder. It handles tarball download, git scrub, rename, `bun install`, and `bun setup` in one shot. The manual clone is for people hacking on the boilerplate itself.
 
 <br />
 
@@ -154,63 +160,19 @@ A starter for teams that want AI agents driving the dev workflow — not just au
 
 <br />
 
-## Scaffold a new project
+## Build the product
 
-`create-agentic-dev` is the official scaffolder ([npm](https://www.npmjs.com/package/create-agentic-dev), source in [`packages/create-agentic-dev/`](packages/create-agentic-dev/)). One command, full setup:
-
-```bash
-bunx create-agentic-dev@latest <your-repo-name>
-cd <your-repo-name>
-```
-
-> `@latest` pins the resolution to the npm `latest` dist-tag. `bunx` already defaults to `latest` when no tag is specified, so `bunx create-agentic-dev <your-repo-name>` works identically — `@latest` is just explicit. To pin a specific version, use `bunx create-agentic-dev@1.2.3 <your-repo-name>`.
-
-What it does:
-
-1. Downloads `upex-galaxy/agentic-dev-boilerplate` (latest `main`) as a tarball — no git history.
-2. Rewrites `package.json` name + `.agents/project.yaml` `project.name`.
-3. Initializes a fresh `git init -b main` with an initial commit.
-4. Runs `bun install`.
-5. Hands off to `bun setup`, which opens a local page when the terminal has a screen (the phases as a timeline, each question as a card, one closing report; the terminal keeps the full log, and `bun setup --headless` stays there). After a preflight that writes nothing, it detects which of Claude Code / OpenCode / Codex / Pi you have and records your pick in `.agents/project.yaml` as `harnesses:` (offering to delete the files of the ones you left out; the default keeps them), Engram (`engram setup` per agent), community skills, where secret values live (`.env` by default, or a secret manager), `.env` wiring for every MCP server declared in `.mcp.json` plus the Atlassian CLI, retiring the plaintext MCP credential copies an older install left behind, how to connect web search at harness level, optional `gh repo create`, and finally generates the harness surfaces (`CLAUDE.md` shim, `.claude/skills` alias) and verifies them. The scaffolder itself is harness-neutral: nothing generated ships in the tarball.
-
-Useful flags (full list in [`packages/create-agentic-dev/README.md`](packages/create-agentic-dev/README.md)):
-
-| Flag                           | Effect                                                          |
-| ------------------------------ | --------------------------------------------------------------- |
-| `--here`                       | Bootstrap into the current directory instead of a new one.      |
-| `--template <ref>`             | Pin to a branch / tag / SHA instead of `main`.                  |
-| `--template-repo <owner/repo>` | Use a fork instead of `upex-galaxy/agentic-dev-boilerplate`.    |
-| `--project-key UPEX`           | Pre-fill the Jira project key (otherwise prompted).             |
-| `--no-install` / `--no-setup`  | Skip `bun install` or `bun setup`.                              |
-| `--non-interactive`            | Auto-pick defaults (also auto-detected when no TTY is present). |
-
-Then continue with the per-project workflow:
+With the project running, open your agent in its folder:
 
 ```bash
-# Optional: open the orientation HTML (~30 min repo tour, single file)
-bun run onboarding
-
-# Optional, Claude Code only: configure the statusline in a SEPARATE terminal
-bunx -y ccstatusline@latest
-
-# Define what to build (one-time)
-/project-foundation    # Constitution, PRD, SRS, Discovery
-/design-system         # DESIGN.md (optional — Google Labs spec; paleta, tipografía, tokens)
-
-# Scaffold the codebase (one-time)
-/project-bootstrap     # Backend, frontend, OpenAPI, env, auth (reads DESIGN.md if present)
-
-# Manage the backlog (continuous)
-/product-management    # Seed backlog, refine stories, AC, edge cases
-
-# Implement (per story)
-/sprint-development    # Plan -> Code -> Review -> Deploy
-/unit-testing          # Composable mid-flight from sprint-development for TDD
+/project-foundation    # Constitution, PRD, SRS, Discovery (once)
+/design-system         # DESIGN.md: palette, typography, tokens (optional)
+/product-management    # Backlog, stories, acceptance criteria, edge cases
+/sprint-development    # Plan, code, review and deploy, story by story
+/unit-testing          # TDD, also from inside sprint-development
 ```
 
-> Don't chain `bun run onboarding && bun setup` — the onboarding server is blocking and the chain deadlocks. Run them as separate steps.
-
-> `bunx -y ccstatusline@latest` is Claude Code-only and optional. Run it from a plain terminal with NO agent running — concurrent TUIs fight over stdin and the configurator silently breaks. OpenCode users skip this: the `opencode-subagent-statusline` plugin is already wired into `opencode.jsonc`.
+`bun run onboarding` opens a tour of the repository. It keeps the terminal busy: run it on its own.
 
 <br />
 
@@ -254,58 +216,6 @@ A launch with **no command line** (a desktop app, a natively launched supervised
 
 <br />
 
-<details>
-<summary><b>Other ways to start</b> — GitHub template flow + manual clone for contributors</summary>
-
-<br />
-
-### Use this template (GitHub)
-
-Prefer to start your project **on GitHub from day one** (your own repo, your own remote, full history under your account)? Use GitHub's native template flow:
-
-1. Click [**Use this template → Create a new repository**](https://github.com/upex-galaxy/agentic-dev-boilerplate/generate) on the boilerplate's GitHub page.
-2. Pick owner + name for your new repo, choose visibility, create.
-3. Clone YOUR new repo locally:
-   ```bash
-   git clone https://github.com/<your-org>/<your-repo>.git
-   cd <your-repo>
-   ```
-4. Install + configure:
-   ```bash
-   bun install
-   bun setup        # Engram (engram setup), RTK (optional), community skills, .env wiring, MCPs
-   ```
-5. (Optional) Rename the project inside the codebase: edit `package.json` → `name`, and `.agents/project.yaml` → `project.name`.
-
-> **The magic command does this better.** `bunx create-agentic-dev@latest <your-repo-name>` does everything the template flow does **plus**: scrubs the upstream git history (so your repo doesn't carry boilerplate commits), auto-rewrites `package.json` name and `.agents/project.yaml` `project.name`, runs `bun install`, runs the interactive installer, and optionally creates the GitHub repo for you via `gh` — all in one command. The template route is a good fit only if you want the GitHub repo created via the web UI before any local work.
-
-### Manual clone (contributors)
-
-Hacking on the boilerplate **itself** (skills, installer, scripts, docs)? Clone the repo directly:
-
-```bash
-# 1. Clone the boilerplate
-git clone https://github.com/upex-galaxy/agentic-dev-boilerplate.git
-cd agentic-dev-boilerplate
-
-# 2. (Optional) Install deps + open the orientation
-bun install
-bun run onboarding   # opens docs/onboarding.html with sidebar nav
-                     # Close the tab + Ctrl-C when done
-
-# 3. Install everything (Engram, community skills, MCPs, env)
-bun setup
-
-# Or, do it manually instead of step 3:
-bun install
-cp .env.example .env   # then fill in the values
-```
-
-> Foundation files (`.agents/`, `scripts/`, `AGENTS.md`) ship with the repo — no bootstrap step needed. Copying individual skills into another repo is not supported: an existing app takes the whole layer through `--adopt` (see [Adopt an existing app](#adopt-an-existing-app)).
-
-> End-users building a new project should NOT clone manually — use `bunx create-agentic-dev@latest` so git history is scrubbed and the project is renamed automatically.
-
-</details>
 
 <br />
 

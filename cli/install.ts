@@ -78,6 +78,7 @@ import {
   toSiteSlug,
   writeAtlassianUrlToYaml,
 } from './lib/atlassian-instance.ts';
+import { detectExistingApp } from './lib/bootstrap-guard.ts';
 import { HARNESS_LEVEL_MCPS } from './lib/harness-level-mcps.ts';
 import {
   declaredHarnesses,
@@ -285,7 +286,6 @@ export const PROJECT_LEVEL_SKILLS: ReadonlyArray<CommunitySkill> = [
   { package: 'https://github.com/nextlevelbuilder/ui-ux-pro-max-skill', skill: 'ui-ux-pro-max' },
   { package: 'https://github.com/pbakaus/impeccable', skill: 'impeccable' },
   { package: 'https://github.com/Leonxlnx/taste-skill', skill: 'design-taste-frontend' },
-  { package: 'https://github.com/Leonxlnx/taste-skill', skill: 'redesign-existing-projects' },
   // Google Chrome's own web-platform guidance (the repo also ships a
   // chrome-extensions skill, so the skill is named).
   { package: 'https://github.com/GoogleChrome/modern-web-guidance', skill: 'modern-web-guidance' },
@@ -2889,7 +2889,9 @@ function buildReport(state: InstallState, ui: InstallerUi): { title: string, ton
   if (state.agents.includes('pi')) {
     next.push({ title: tr('Confía esta carpeta en Pi', 'Trust this folder in Pi'), text: tr('Sin esa confianza, Pi carga <code>AGENTS.md</code> y nada más: ni skills, ni MCP, ni el adaptador. Dentro de Pi: <code>/trust</code>.', 'Without it, Pi loads <code>AGENTS.md</code> and nothing else: no skills, no MCP, no adapter. Inside Pi: <code>/trust</code>.') });
   }
-  next.push({ title: tr('Define y arma el proyecto', 'Define and scaffold the project'), text: tr('Primero el PRD y el SRS, después el backend y el frontend.', 'First the PRD and the SRS, then the backend and the frontend.'), cmd: '/project-foundation  ->  /project-bootstrap' });
+  next.push(detectExistingApp(REPO_ROOT).verdict === 'template-base'
+    ? { title: tr('Define el producto', 'Define the product'), text: tr('La app base ya está: primero el PRD y el SRS, después el diseño y las historias.', 'The app base is already here: first the PRD and the SRS, then the design and the stories.'), cmd: '/project-foundation  ->  /design-system  ->  /sprint-development' }
+    : { title: tr('Define y arma el proyecto', 'Define and scaffold the project'), text: tr('Primero el PRD y el SRS, después el backend y el frontend.', 'First the PRD and the SRS, then the backend and the frontend.'), cmd: '/project-foundation  ->  /project-bootstrap' });
   next.push({ title: tr('Mantén la documentación al día', 'Keep the docs in step'), text: tr('Cada cambio corrige los documentos que nombran lo que movió; docs:check prueba enlaces, el router de skills y los scripts citados.', 'Every change patches the docs that name what it moved; docs:check proves links, the skill router and the quoted scripts.'), cmd: 'bun run docs:check' });
   if (state.engram.status !== 'installed' && !SKIP_ENGRAM) {
     next.push({ title: tr('Cuando quieras, instala Engram', 'When you like, install Engram'), text: tr('Y vuelve a correr el instalador: solo hace lo que falta.', 'And run the installer again: it only does what is missing.'), cmd: 'brew install gentleman-programming/tap/engram && bun setup' });
